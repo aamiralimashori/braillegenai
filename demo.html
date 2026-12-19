@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BraillePlayAI · Aamir Ali</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152b38;--muted:#476070;--fine:#ccd9de;--paper:#f5f7f8;--teal:#006b60;--mint:#dbf5ec;--amber:#9d4117;--peach:#ffebdc;--slate:#1b3543}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+main{max-width:1020px;margin:auto;padding:30px clamp(16px,4vw,44px)}
+header,footer,.spread{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--fine);padding:0 0 14px;margin:0 0 22px}
+.tag,.stamp,.label{font:700 12px/1.4 "Segoe UI",Arial,sans-serif;letter-spacing:1.45px;text-transform:uppercase;color:var(--teal)}
+.stamp{color:var(--muted);letter-spacing:1px}
+h1,h2,p{margin:0}
+h1{font:normal clamp(32px,4.5vw,46px)/1.14 Georgia,serif;letter-spacing:-1.3px}
+h2{font-size:20px;line-height:1.3}
+.intro{max-width:790px;color:var(--muted);margin:10px 0 22px;font-size:17px}
+.box,.dark{padding:clamp(16px,3vw,28px);border-radius:16px;min-width:0}
+.box{background:white;border:1px solid #d6e0e4}
+.dark{background:var(--ink);color:#fff}
+.dark .label{color:#a0decb}
+.dark .note{color:#cee0e8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.stack{display:grid;gap:14px}
+label,.group{font-size:15px;font-weight:600}
+button,select,input{color:inherit;font:inherit;line-height:1.3;min-width:0;max-width:100%;accent-color:var(--teal)}
+button,select,input[type=text]{background:#fff;border:1px solid #9ab0b9;border-radius:8px;min-height:44px;padding:10px 13px;font-size:15px;font-weight:600}
+input[type=text],select{display:block;width:100%;margin-top:6px}
+input[type=range]{width:100%;display:block;margin:10px 0;min-height:28px}
+input[type=checkbox]{width:19px;height:19px;vertical-align:middle;margin:0 7px 2px 0}
+button,select,input[type=checkbox],input[type=range]{cursor:pointer}
+button:hover{background:#ecf5f5}
+button[aria-pressed=true],.primary{color:#fff;background:var(--teal);border-color:var(--teal)}
+.primary:hover{background:#004f48}
+:focus-visible{outline:3px solid #bf6311;outline-offset:3px}
+.group{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.stat{font:600 clamp(22px,3vw,28px)/1.3 "Segoe UI",Arial,sans-serif;letter-spacing:-.5px;margin:6px 0}
+.note,footer{font-size:14px;color:var(--muted)}
+.note{margin-top:8px}
+.good,.bad,.wait{padding:16px 20px;border-radius:12px;background:var(--mint);color:#03594d}
+.bad{color:#823412;background:var(--peach)}
+.wait{color:#3d4274;background:#ebedff}
+footer{border-top:1px solid var(--fine);margin:22px 0 0;padding-top:14px}
+a{color:#00655d;text-underline-offset:3px}
+svg{display:block;width:100%;height:auto}
+.mono,output{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #e1e9ec}
+th{color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:700px){main{padding-top:19px}.grid{grid-template-columns:1fr}.intro{font-size:16px}.tag,.stamp{font-size:11px}header{margin-bottom:17px}button{font-size:14px}td,th{padding:8px 3px}footer{align-items:flex-start;flex-direction:column}}
+@media(max-width:430px){.group>*{flex:1 1 44%}.group{gap:6px}.grid{gap:12px}button{padding:8px}.box,.dark{padding:15px}.stat{font-size:21px}}
+.fieldrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.fieldrow input{letter-spacing:3px;font:700 18px Consolas,monospace;text-transform:uppercase}
+.fieldrow input::placeholder{letter-spacing:0;text-transform:none;font:14px "Segoe UI",sans-serif}
+.cell{display:grid;gap:7px;text-align:center;color:#eaf4f8;min-width:0;font-weight:600}
+.cell svg{max-width:62px;margin:0 auto}
+.tiles{display:flex;gap:9px;justify-content:center;min-height:95px;align-items:center}
+.read{flex:1;min-width:0;text-align:center}
+.read .label{display:block;margin-bottom:12px}
+.strip{display:flex;align-items:flex-start;gap:15px;margin:14px 0 0}
+.read+.read{border-left:1px solid #496373}
+.answer{padding:18px 20px;min-width:0;border-radius:13px}
+.answer h2{font-size:14px;letter-spacing:.4px}
+.say{font:500 21px/1.2 Georgia,serif;margin:9px 0 7px}
+.answer p:last-child{font-size:15px}
+#voice{font-size:14px}
+.bottom{margin:17px 0 0;gap:10px}
+@media(max-width:700px){.fieldrow{grid-template-columns:1fr 1fr;gap:10px}.strip{gap:12px}.tiles{gap:4px;min-height:60px}.read .label{font-size:11px}.read+.read{padding-left:10px}.read:last-child{grid-column:1/-1}.cell{gap:3px}}
+@media(max-width:570px){.strip{display:grid;grid-template-columns:1fr;gap:11px}.read{display:flex;align-items:center;justify-content:space-between;gap:8px}.read .label{margin:0;text-align:left;flex:0 0 33%}.read+.read{border:0;padding:0}.cell{font-size:14px;display:flex;align-items:center}.cell svg{max-width:36px}.tiles{min-height:42px;gap:7px;flex:1;justify-content:flex-start}}
+@media(min-width:701px){main{padding-top:20px}header{margin-bottom:15px}.intro{margin:6px 0 15px}.box{padding:18px 23px}.strip{padding:18px}.answer{padding:15px 18px}.bottom{margin-top:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="tag">BraillePlayAI</span><span class="stamp">Feedback experiment  /  Simulated readings</span></header>
+<h1>Who got the last letter wrong?</h1>
+<p class="intro">Change one camera reading to see how it affects the feedback a learner would hear.</p>
+<noscript>This local demonstration requires JavaScript. The project README also has a text walkthrough.</noscript>
+<div class="group" aria-label="Example cases" role="group" id="cases">
+  <button>Misread letter</button><button>Same error twice</button><button>False praise</button><button>Unreadable</button>
+</div>
+<section class="box">
+  <div class="fieldrow">
+    <label>Prompt<input type="text" id="target" maxlength="3" autocomplete="off" value="CAT"></label>
+    <label>Actual blocks<input type="text" id="actual" maxlength="3" autocomplete="off" value="CAT"></label>
+    <label>First reading<input type="text" id="first" maxlength="3" autocomplete="off" placeholder="Unreadable" value="CAR"></label>
+    <label>Second reading<input type="text" id="second" maxlength="3" autocomplete="off" placeholder="Unreadable" value="CAT"></label>
+  </div>
+  <p class="note">Use three letters A–Z. Clear a reading to simulate an unreadable image. Only the reviewer sees the actual answer.</p>
+  <p role="alert" id="invalid" hidden>Enter three English letters for each word. Only the two camera readings may be blank.</p>
+  <div class="dark strip" id="display">
+    <div class="read"><span class="label">Actual blocks</span><div class="tiles" id="blocks"></div></div>
+    <div class="read"><span class="label">First reading</span><div class="tiles" id="read1"></div></div>
+    <div class="read"><span class="label">Second reading</span><div class="tiles" id="read2"></div></div>
+  </div>
+  <p class="note">The cells show lowercase Braille. Amber marks a letter the camera misread.</p>
+</section>
+<div class="grid" aria-live="polite" aria-atomic="true" id="outcomes">
+  <section class="answer" id="single"><h2>Use the first reading</h2><p class="say"></p><p></p></section>
+  <section class="answer" id="paired"><h2>Require two matching readings</h2><p class="say"></p><p></p></section>
+</div>
+<div class="spread bottom">
+  <button id="voice" hidden>Hear both responses</button>
+  <p id="status" class="note">No camera or learner data. Try “Same error twice” to see where agreement fails.</p>
+</div>
+<footer><span>Aamir Ali  ·  MUET  ·  Offline feedback study</span><a href="https://github.com/aamiralimashori/braillegenai">Project notes on GitHub ↗</a></footer>
+</main>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const examples = [
+  ["CAT", "CAT", "CAR", "CAT"],
+  ["CAT", "CAT", "CAR", "CAR"],
+  ["CAT", "CAP", "CAT", "CAP"],
+  ["DOG", "DOG", "", "DOG"]
+];
+const fields = ["target", "actual", "first", "second"].map(el);
+const cases = [...el("cases").querySelectorAll("button")];
+// Dot positions 1–3 are on the left, 4–6 on the right. One cell per letter.
+const dots = ["1","12","14","145","15","124","1245","125","24","245","13","123",
+              "134","1345","135","1234","12345","1235","234","2345","136","1236",
+              "2456","1346","13456","1356"];
+function tiles(id, word, truth) {
+  const panel = el(id);
+  panel.textContent = word ? "" : "Unreadable";
+  for (const [i, letter] of [...word].entries()) {
+    const raised = dots[letter.charCodeAt(0) - 65];
+    const differs = letter !== truth[i];
+    const cell = document.createElement("span");
+    cell.className = "cell";
+    cell.setAttribute("role","img");
+    cell.setAttribute("aria-label",letter + ", dots " + [...raised].join(", ") +
+                      (differs ? ", different from actual block" : ""));
+    let svg = '<svg aria-hidden="true" viewBox="0 0 60 80"><rect x="1" y="1" width="58" height="78" rx="10" fill="' +
+              (differs ? "#ffd9ae" : "#def4ed") + '"/>';
+    for (let n = 1; n <= 6; n++) {
+      const active = raised.includes(n);
+      const x = n <= 3 ? 19 : 41;
+      const y = 18 + 22 * ((n-1)%3);
+      svg += '<circle cx="'+x+'" cy="'+y+'" r="'+(active?7:3.1)+'" fill="'+
+             (active ? "#123749" : (differs ? "#d9a475" : "#a1c8c1"))+'"/>';
+    }
+    cell.innerHTML = svg + "</svg>" + letter;
+    panel.append(cell);
+  }
+}
+function outcome(id, target, actual, chosen) {
+  const panel = el(id), success = chosen === target;
+  const gradeRight = success === (actual === target);
+  panel.className = "answer " + (!chosen ? "wait" : gradeRight ? "good" : "bad");
+  const words = !chosen ? "Let me read the blocks again." : success ? "Well done!" : "Please try again.";
+  const explanation = !chosen ? "Rescan. The learner’s answer stays ungraded."
+    : !gradeRight ? (success ? "False acceptance. The blocks spell " + actual + "." : "False rejection. The learner was right.")
+    : success ? "Correct acceptance. The blocks match the prompt."
+    : "Correct rejection. The blocks differ from the prompt.";
+  panel.querySelector(".say").textContent = "“"+words+"”";
+  panel.querySelector("p:last-child").textContent = explanation;
+  return words;
+}
+let phrases = [];
+function update() {
+  const values = fields.map(f => f.value.trim().toUpperCase());
+  const [target, actual, first, second] = values;
+  const valid = values.every((w,i) => (i >= 2 && !w) || /^[A-Z]{3}$/.test(w));
+  el("invalid").hidden = valid;
+  el("display").hidden = el("outcomes").hidden = !valid;
+  el("voice").disabled = !valid;
+  cases.forEach((b,i) => b.setAttribute("aria-pressed",String(examples[i].every((s,j) => s === values[j]))));
+  if (!valid) return;
+  tiles("blocks",actual,actual);
+  tiles("read1",first,actual);
+  tiles("read2",second,actual);
+  phrases = [outcome("single", target, actual, first),
+             outcome("paired", target, actual, first && first === second ? first : "")];
+}
+cases.forEach((button,i) => button.addEventListener("click", () => {
+  fields.forEach((field,j) => field.value = examples[i][j]);
+  update();
+}));
+fields.forEach(field => field.addEventListener("input", update));
+if ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window) {
+  const speaker = window.speechSynthesis;
+  const localVoice = () => speaker.getVoices().find(v => v.localService && /^en/i.test(v.lang));
+  const checkVoices = () => { el("voice").hidden = !localVoice(); };
+  speaker.addEventListener("voiceschanged",checkVoices);
+  checkVoices();
+  el("voice").onclick = () => {
+    const voice = localVoice();
+    if (!voice) return;
+    const speech = new SpeechSynthesisUtterance("One reading. " + phrases[0] + " Two readings. " + phrases[1]);
+    speech.voice = voice;
+    speech.lang = voice.lang;
+    speaker.cancel();
+    speaker.speak(speech);
+  };
+}
+update();
+</script>
+</body>
+</html>
